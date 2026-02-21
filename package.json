@@ -1,7 +1,7 @@
 {
-  "name": "gemini-key-manager",
+  "name": "api-manager",
   "version": "1.0.0",
-  "description": "Dashboard to manage multiple Gemini API keys and track usage",
+  "description": "Dashboard to manage multiple API keys (Gemini, OpenRouter, Claude, etc.) and track usage",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

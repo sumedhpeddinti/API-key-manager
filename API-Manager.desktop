@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=API Manager
+Comment=Launch API Manager and open browser
+Exec=bash -c 'cd "%s" && ./start.sh' %%
+Icon=application-x-executable
+Terminal=true
+Categories=Development;

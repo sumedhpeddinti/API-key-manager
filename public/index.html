@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gemini Key Manager</title>
+    <title>API Manager</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -19,7 +19,7 @@
                         <path d="M2 17l10 5 10-5"/>
                         <path d="M2 12l10 5 10-5"/>
                     </svg>
-                    <h1>Gemini Key Manager</h1>
+                    <h1>API Manager</h1>
                 </div>
                 <div class="header-actions">
                     <button class="btn btn-secondary" id="refreshAllBtn">
@@ -68,8 +68,8 @@
                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
                         <circle cx="12" cy="7" r="4"/>
                     </svg>
-                    <h3>No accounts yet</h3>
-                    <p>Add your first Gemini API key to start tracking usage</p>
+                    <h3>No APIs yet</h3>
+                    <p>Add your first API key to start tracking usage</p>
                 </div>
             </div>
         </main>
@@ -99,12 +99,69 @@
                     <input type="text" id="accountName" placeholder="e.g., Work Account" required>
                 </div>
                 <div class="form-group">
+                    <label for="provider">API Provider</label>
+                    <select id="provider" required>
+                        <option value="">Select a provider</option>
+                        <option value="gemini">Google Gemini</option>
+                        <option value="openrouter">OpenRouter</option>
+                        <option value="anthropic">Anthropic Claude</option>
+                        <option value="groq">Groq</option>
+                        <option value="mistral">Mistral AI</option>
+                        <option value="together">Together AI</option>
+                        <option value="cohere">Cohere</option>
+                        <option value="huggingface">Hugging Face</option>
+                    </select>
+                </div>
+                <div class="form-group">
                     <label for="apiKey">API Key</label>
-                    <input type="password" id="apiKey" placeholder="Enter your Gemini API key" required>
+                    <input type="password" id="apiKey" placeholder="Enter your API key" required>
                 </div>
                 <div class="form-actions">
                     <button type="button" class="btn btn-secondary" id="cancelAdd">Cancel</button>
                     <button type="submit" class="btn btn-primary">Add Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="editProviderModal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Account</h2>
+                <button class="modal-close" id="closeEditProviderModal">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <form id="editProviderForm">
+                <div class="form-group">
+                    <label for="editAccountName">Account Name</label>
+                    <input type="text" id="editAccountName" placeholder="e.g., Work Account">
+                </div>
+                <div class="form-group">
+                    <label for="editProvider">API Provider</label>
+                    <select id="editProvider" required>
+                        <option value="">Select a provider</option>
+                        <option value="gemini">Google Gemini</option>
+                        <option value="openrouter">OpenRouter</option>
+                        <option value="anthropic">Anthropic Claude</option>
+                        <option value="groq">Groq</option>
+                        <option value="mistral">Mistral AI</option>
+                        <option value="together">Together AI</option>
+                        <option value="cohere">Cohere</option>
+                        <option value="huggingface">Hugging Face</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editApiKey">API Key</label>
+                    <input type="password" id="editApiKey" placeholder="Enter your API key">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelEditProvider">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
                 </div>
             </form>
         </div>

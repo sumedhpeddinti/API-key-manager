@@ -13,12 +13,12 @@ async function fetchAccounts() {
     }
 }
 
-async function addAccount(name, apiKey) {
+async function addAccount(name, apiKey, provider) {
     try {
         const res = await fetch('/api/accounts', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, apiKey })
+            body: JSON.stringify({ name, apiKey, provider })
         });
         
         if (!res.ok) {
@@ -109,11 +109,15 @@ function renderAccounts() {
     if (accounts.length === 0) {
         grid.innerHTML = '';
         grid.appendChild(emptyState);
-        emptyState.style.display = 'flex';
+        if (emptyState) {
+            emptyState.style.display = 'flex';
+        }
         return;
     }
     
-    emptyState.style.display = 'none';
+    if (emptyState) {
+        emptyState.style.display = 'none';
+    }
     grid.innerHTML = accounts.map(account => {
         const statusClass = getStatusClass(account);
         const statusText = getStatusText(account);
@@ -125,6 +129,7 @@ function renderAccounts() {
                     <div>
                         <div class="account-name">${escapeHtml(account.name)}</div>
                         <div class="account-key">${maskedKey}</div>
+                        <div class="provider-badge">${account.provider ? account.provider.charAt(0).toUpperCase() + account.provider.slice(1) : 'Unknown'}</div>
                     </div>
                     <span class="status-badge ${statusClass}">${statusText}</span>
                 </div>
@@ -181,6 +186,12 @@ function renderAccounts() {
                 </div>
                 
                 <div class="card-actions">
+                    <button class="btn btn-secondary btn-sm" onclick="openEditProviderModal('${account.id}')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                        </svg>
+                        Provider
+                    </button>
                     <button class="btn btn-secondary btn-sm" onclick="refreshAccount('${account.id}')">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
                             <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"/>
@@ -294,6 +305,77 @@ function showToast(message, type = 'success') {
     }, 3000);
 }
 
+let editingAccountId = null;
+
+async function openEditProviderModal(accountId) {
+    editingAccountId = accountId;
+    const account = accounts.find(a => a.id === accountId);
+    
+    if (!account) return;
+    
+    // Populate the form with current values
+    document.getElementById('editAccountName').value = account.name;
+    document.getElementById('editProvider').value = account.provider || '';
+    document.getElementById('editApiKey').value = account.apiKey;
+    
+    const modal = document.getElementById('editProviderModal');
+    modal.classList.add('active');
+}
+
+async function updateProvider() {
+    if (!editingAccountId) return;
+    
+    const newName = document.getElementById('editAccountName').value.trim();
+    const newProvider = document.getElementById('editProvider').value;
+    const newApiKey = document.getElementById('editApiKey').value.trim();
+    
+    if (!newName) {
+        showToast('Please enter an account name', 'error');
+        return;
+    }
+    
+    if (!newProvider) {
+        showToast('Please select a provider', 'error');
+        return;
+    }
+    
+    if (!newApiKey) {
+        showToast('Please enter an API key', 'error');
+        return;
+    }
+    
+    try {
+        const res = await fetch(`/api/accounts/${editingAccountId}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+                name: newName,
+                provider: newProvider, 
+                apiKey: newApiKey
+            })
+        });
+        
+        if (!res.ok) {
+            const err = await res.json();
+            throw new Error(err.error || 'Failed to update account');
+        }
+        
+        const updated = await res.json();
+        const index = accounts.findIndex(a => a.id === editingAccountId);
+        if (index !== -1) {
+            accounts[index] = updated;
+        }
+        
+        renderAccounts();
+        updateStats();
+        document.getElementById('editProviderModal').classList.remove('active');
+        showToast('Account updated successfully', 'success');
+        editingAccountId = null;
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
 document.getElementById('addAccountBtn').addEventListener('click', () => {
     document.getElementById('addModal').classList.add('active');
 });
@@ -302,20 +384,36 @@ document.getElementById('closeModal').addEventListener('click', () => {
     document.getElementById('addModal').classList.remove('active');
 });
 
-document.getElementById('cancelAdd').addEventListener('click', () => {
-    document.getElementById('addModal').classList.remove('active');
+document.getElementById('closeEditProviderModal').addEventListener('click', () => {
+    document.getElementById('editProviderModal').classList.remove('active');
 });
 
-document.querySelector('.modal-backdrop').addEventListener('click', () => {
-    document.getElementById('addModal').classList.remove('active');
+document.getElementById('cancelEditProvider').addEventListener('click', () => {
+    document.getElementById('editProviderModal').classList.remove('active');
+});
+
+// Handle backdrop clicks for both modals
+document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+    backdrop.addEventListener('click', (e) => {
+        const modal = e.target.closest('.modal');
+        if (modal) {
+            modal.classList.remove('active');
+        }
+    });
+});
+
+document.getElementById('editProviderForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await updateProvider();
 });
 
 document.getElementById('addAccountForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = document.getElementById('accountName').value;
     const apiKey = document.getElementById('apiKey').value;
+    const provider = document.getElementById('provider').value;
     
-    const success = await addAccount(name, apiKey);
+    const success = await addAccount(name, apiKey, provider);
     if (success) {
         document.getElementById('addModal').classList.remove('active');
         document.getElementById('addAccountForm').reset();
